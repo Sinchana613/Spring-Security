@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans:beans xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns="http://www.springframework.org/schema/security"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="
+               http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+               http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd">
+
+  <!-- Protect URLs -->
+  <http auto-config="true" use-expressions="false">
+    <!-- public -->
+    <intercept-url pattern="/login" access="permitAll"/>
+    <intercept-url pattern="/" access="permitAll"/>
+
+    <!-- books - user or admin -->
+    <intercept-url pattern="/books" access="hasAnyRole('USER','ADMIN')"/>
+
+    <!-- admin only -->
+    <intercept-url pattern="/admin" access="hasRole('ADMIN')"/>
+
+    <!-- login form -->
+    <form-login 
+        login-page="/login" 
+        login-processing-url="/perform_login"
+        default-target-url="/books"
+        authentication-failure-url="/login?error=true"/>
+
+    <!-- logout -->
+    <logout logout-url="/perform_logout" logout-success-url="/" />
+
+    <!-- 403 page handling could be added -->
+  </http>
+
+  <!-- In-memory users: note {noop} means plain text (for demo only) -->
+  <authentication-manager>
+    <authentication-provider>
+      <user-service>
+        <user name="user" password="{noop}userpass" authorities="ROLE_USER"/>
+        <user name="admin" password="{noop}adminpass" authorities="ROLE_USER,ROLE_ADMIN"/>
+      </user-service>
+    </authentication-provider>
+  </authentication-manager>
+
+</beans:beans>
